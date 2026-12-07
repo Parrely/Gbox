@@ -115,22 +115,70 @@ pub fn binary(paths: &Paths, b: &BoxProfile) -> Option<PathBuf> {
     if b.kind() == Suite::Codex { codex_binary(paths) } else { claude_binary(paths, b) }
 }
 
+/// Every folder a command-line tool called `name` is usually installed into on Windows, in the order to try
+/// them: the tool's own installer, then winget, npm, Volta, pnpm, Bun, Scoop and Node's own folder.
+/// GBox is normally started from the Start menu, whose PATH can be older than the install, so the PATH alone
+/// is not enough.
+fn windows_tool_files(home: &Path, local: &Path, roaming: &Path, program_files: &Path, name: &str) -> Vec<PathBuf> {
+    let exe = format!("{name}.exe");
+    let cmd = format!("{name}.cmd");
+    vec![
+        home.join(".local").join("bin").join(&exe),
+        local.join("Microsoft").join("WinGet").join("Links").join(&exe),
+        roaming.join("npm").join(&cmd),
+        local.join("Volta").join("bin").join(&exe),
+        local.join("Volta").join("bin").join(&cmd),
+        local.join("pnpm").join(&exe),
+        local.join("pnpm").join(&cmd),
+        home.join(".bun").join("bin").join(&exe),
+        home.join("scoop").join("shims").join(&exe),
+        home.join("scoop").join("shims").join(&cmd),
+        program_files.join("nodejs").join(&cmd),
+        home.join(".claude").join("local").join(&exe),
+        home.join(".claude").join("local").join(&cmd),
+        local.join("Programs").join(name).join(&exe),
+    ]
+}
+
+fn windows_tool(paths: &Paths, name: &str) -> Option<PathBuf> {
+    let home = &paths.home;
+    let local = dirs::data_local_dir().unwrap_or_else(|| home.join("AppData").join("Local"));
+    let roaming = dirs::config_dir().unwrap_or_else(|| home.join("AppData").join("Roaming"));
+    let program_files = std::env::var_os("ProgramFiles").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\Program Files"));
+    windows_tool_files(home, &local, &roaming, &program_files, name).into_iter().find(|p| is_program(p))
+        .or_else(|| on_path(&[&format!("{name}.exe"), &format!("{name}.cmd"), &format!("{name}.bat")]))
+}
+
+/// The folders where the Claude desktop app keeps the Claude Code it downloads: this box's copy first, then the
+/// regular app's, then the Microsoft Store edition's, which Windows keeps under Packages.
+fn claude_code_roots(paths: &Paths, b: &BoxProfile) -> Vec<PathBuf> {
+    let mut roots = vec![paths.data(b).join("claude-code"), paths.default_claude_data.join("claude-code")];
+    if cfg!(windows) && paths.overridden.is_none() {
+        let local = dirs::data_local_dir().unwrap_or_else(|| paths.home.join("AppData").join("Local"));
+        if let Ok(entries) = std::fs::read_dir(local.join("Packages")) {
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                if name.starts_with("claude_") || name.starts_with("anthropic") {
+                    roots.push(entry.path().join("LocalCache").join("Roaming").join("Claude").join("claude-code"));
+                }
+            }
+        }
+    }
+    roots
+}
+
 fn claude_binary(paths: &Paths, b: &BoxProfile) -> Option<PathBuf> {
     if let Some(hit) = forced("GBOX_CLAUDE_BIN") { return Some(hit); }
     let home = &paths.home;
-    let fixed: Vec<PathBuf> = if cfg!(windows) {
-        vec![home.join(".local").join("bin").join("claude.exe"),
-             home.join("AppData").join("Roaming").join("npm").join("claude.cmd")]
-    } else {
-        vec![home.join(".local/bin/claude"), PathBuf::from("/opt/homebrew/bin/claude"), PathBuf::from("/usr/local/bin/claude")]
-    };
-    if let Some(hit) = fixed.into_iter().find(|p| is_program(p)) { return Some(hit); }
     if cfg!(windows) {
-        if let Some(hit) = on_path(&["claude.exe", "claude.cmd"]) { return Some(hit); }
+        if let Some(hit) = windows_tool(paths, "claude") { return Some(hit); }
+    } else {
+        let fixed = [home.join(".local/bin/claude"), PathBuf::from("/opt/homebrew/bin/claude"), PathBuf::from("/usr/local/bin/claude")];
+        if let Some(hit) = fixed.into_iter().find(|p| is_program(p)) { return Some(hit); }
     }
-    // Otherwise the engine the Claude desktop app downloads: this box's copy first.
+    // Otherwise the engine the Claude desktop app downloads.
     let name = if cfg!(windows) { "claude.exe" } else { "claude" };
-    for root in [paths.data(b).join("claude-code"), paths.default_claude_data.join("claude-code")] {
+    for root in claude_code_roots(paths, b) {
         let mut found: Vec<(PathBuf, std::time::SystemTime)> = Vec::new();
         collect_named(&root, name, 5, &mut found);
         if let Some(newest) = found.into_iter().max_by_key(|(_, date)| *date) { return Some(newest.0); }
@@ -156,11 +204,7 @@ pub fn codex_binary(paths: &Paths) -> Option<PathBuf> {
     if let Some(hit) = forced("GBOX_CODEX_BIN") { return Some(hit); }
     let home = &paths.home;
     if cfg!(windows) {
-        if let Some(hit) = on_path(&["codex.exe", "codex.cmd"]) { return Some(hit); }
-        let fixed = [home.join("AppData").join("Roaming").join("npm").join("codex.cmd"),
-                     home.join(".local").join("bin").join("codex.exe"),
-                     home.join("AppData").join("Local").join("Programs").join("codex").join("codex.exe")];
-        return fixed.into_iter().find(|p| is_program(p));
+        return windows_tool(paths, "codex");
     }
     // The engine inside the ChatGPT app first: it is the one that app itself runs.
     for app in ["/Applications/ChatGPT.app".into(), home.join("Applications/ChatGPT.app"), PathBuf::from("/Applications/Codex.app")] {
@@ -613,6 +657,22 @@ pub fn save_state(paths: &Paths, b: &BoxProfile, state: &Value) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn windows_tools_are_looked_for_where_installers_put_them() {
+        let (home, local, roaming, programs) = (Path::new("H"), Path::new("L"), Path::new("R"), Path::new("P"));
+        let files = super::windows_tool_files(home, local, roaming, programs, "claude");
+        let has = |parts: &[&str]| { let mut p = PathBuf::new(); for part in parts { p.push(part); } files.contains(&p) };
+        assert_eq!(files[0], Path::new("H").join(".local").join("bin").join("claude.exe"));
+        assert!(has(&["R", "npm", "claude.cmd"]));
+        assert!(has(&["L", "Microsoft", "WinGet", "Links", "claude.exe"]));
+        assert!(has(&["L", "Volta", "bin", "claude.exe"]));
+        assert!(has(&["L", "pnpm", "claude.cmd"]));
+        assert!(has(&["H", ".bun", "bin", "claude.exe"]));
+        assert!(has(&["H", "scoop", "shims", "claude.cmd"]));
+        assert!(has(&["P", "nodejs", "claude.cmd"]));
+        assert!(super::windows_tool_files(home, local, roaming, programs, "codex").contains(&Path::new("R").join("npm").join("codex.cmd")));
+    }
+
     use super::*;
 
     fn sample() -> (Paths, BoxProfile) {
