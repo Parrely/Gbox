@@ -4,6 +4,7 @@
 
 - Price: free. No account with GBox, no trial, no paid tier. It does not include AI access: you sign each box in to your own Claude or ChatGPT account.
 - Platform: macOS 14 or later, Apple silicon and Intel. A Windows preview (Windows 10 or 11, 64-bit) is available as an early build that has not yet been tested on Windows PCs.
+- Source: open source under the MIT licence at https://github.com/Parrely/Gbox
 - Privacy: no servers, no analytics. Conversations go directly between the Mac and Anthropic or OpenAI.
 - Limits: not a virtual machine (boxes run as the Mac user); a PIN locks a box but does not encrypt files on disk.
 - GBox is independent and not affiliated with Anthropic or OpenAI.
