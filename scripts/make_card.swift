@@ -1,8 +1,8 @@
 // Draws the 1200 × 630 picture shown when a link to the site is shared.
-//   swift scripts/make_card.swift site/assets
+//   swift scripts/make_card.swift website/assets
 import AppKit
 
-let folder = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "site/assets")
+let folder = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "website/assets")
 let size = NSSize(width: 1200, height: 630)
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1200, pixelsHigh: 630, bitsPerSample: 8, samplesPerPixel: 4,
                            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!

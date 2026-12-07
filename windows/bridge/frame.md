@@ -2,7 +2,7 @@
 
 For `ui/js/engineview/index.js` and the files beside it (`header.js`, `sidebar.js`, `composer.js`, `mcp.js`,
 `usage.js`, `frame-*.js`): the port of `EnginePane`, `EngineHeader`, `EngineSidebar`, `Composer`, `UsagePanel`
-and `MCPPanel` in `Sources/GBox/EngineView.swift`. Everything here is what AppKit did for those views on the Mac.
+and `MCPPanel` in `mac/Sources/GBox/EngineView.swift`. Everything here is what AppKit did for those views on the Mac.
 Each call has a stand-in in `ui/js/dev/fake-frame.js` (`mock(...)`), so the page works in a plain browser.
 
 Rules that hold for all of them:

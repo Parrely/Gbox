@@ -4,8 +4,7 @@ dist/
 release/
 netlify/
 backup/
-site/downloads/
-site/sitemap.xml
+website/sitemap.xml
 windows/src-tauri/target/
 windows/src-tauri/gen/
 # The full Phosphor icon set; only the icons GBox uses are kept, in windows/ui

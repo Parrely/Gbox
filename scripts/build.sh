@@ -9,17 +9,20 @@ APP="${GBOX_APP_OUT:-dist/GBox.app}"
 BUNDLE_ID="${GBOX_BUNDLE_ID:-app.gbox.GBox}"
 NAME="${GBOX_APP_NAME:-GBox}"
 
+# Keep this computer's folder names out of the program: source paths are rewritten to neutral ones.
+MAP=(-Xswiftc -file-prefix-map -Xswiftc "$PWD=gbox" -Xswiftc -file-prefix-map -Xswiftc "$HOME=home")
+
 # GBOX_UNIVERSAL=1 builds for both Apple silicon and Intel Macs.
 if [[ -n "${GBOX_UNIVERSAL:-}" ]]; then
   # One build per chip, joined into a single program.
-  swift build -c release --triple arm64-apple-macosx14.0 --scratch-path .build/arm64
-  swift build -c release --triple x86_64-apple-macosx14.0 --scratch-path .build/x86_64
-  mkdir -p .build/universal
-  lipo -create .build/arm64/release/GBox .build/x86_64/release/GBox -output .build/universal/GBox
-  BIN=".build/universal/GBox"
+  swift build --package-path mac "${MAP[@]}" -c release --triple arm64-apple-macosx14.0 --scratch-path mac/.build/arm64
+  swift build --package-path mac "${MAP[@]}" -c release --triple x86_64-apple-macosx14.0 --scratch-path mac/.build/x86_64
+  mkdir -p mac/.build/universal
+  lipo -create mac/.build/arm64/release/GBox mac/.build/x86_64/release/GBox -output mac/.build/universal/GBox
+  BIN="mac/.build/universal/GBox"
 else
-  swift build -c release
-  BIN="$(swift build -c release --show-bin-path)/GBox"
+  swift build --package-path mac "${MAP[@]}" -c release
+  BIN="$(swift build --package-path mac "${MAP[@]}" -c release --show-bin-path)/GBox"
 fi
 
 # Icon: draw at 1024, then scale into an .icns.
@@ -35,6 +38,8 @@ done
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/GBox"
+# Drop the debugging records, which name the folder the app was built in.
+strip -S "$APP/Contents/MacOS/GBox" 2>/dev/null
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/GBox.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

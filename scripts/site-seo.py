@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fills in the search tags for the website in site/.
+"""Fills in the search tags for the website in website/.
 
     python3 scripts/site-seo.py                      # structured data only
     python3 scripts/site-seo.py https://your.domain  # plus canonical links, sitemap.xml and robots.txt
@@ -9,7 +9,7 @@ Everything it writes sits between <!--seo--> and <!--/seo--> in each page's head
 """
 import datetime, html, json, pathlib, re, sys
 
-SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
+SITE = pathlib.Path(__file__).resolve().parent.parent / "website"
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else None
 VERSION = "1.0.0"
 
@@ -29,8 +29,8 @@ def questions(page):
 
 def app(link):
     data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "GBox",
-            "description": "A free multibox app for Mac that runs multiple Claude and Codex accounts side by side, each one sealed off from the others.",
-            "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later",
+            "description": "A free multibox app for Mac and Windows that runs multiple Claude and Codex accounts side by side, each one sealed off from the others.",
+            "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later, Windows 10 or later",
             "softwareVersion": VERSION, "fileSize": "4.9 MB",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "featureList": ["Multiple Claude accounts side by side", "Multiple Claude Code accounts at once",
