@@ -777,12 +777,8 @@ struct LockedView: View {
         .background(RadialGradient(colors: [Color(hex: box.colorHex).opacity(0.13), .clear],
                                    center: UnitPoint(x: 0.5, y: 0.36), startRadius: 0, endRadius: 420))
         .onChange(of: pin) { _, _ in wrong = false }
-        // Offer the fingerprint straight away, once, when you land on a locked box.
-        .task(id: box.id) {
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            guard !Task.isCancelled, canTouch, NSApp.isActive, store.showUnlock == false else { return }
-            await store.unlockWithTouchID(box)
-        }
+        // The fingerprint prompt never starts by itself: a box with Touch ID always has a PIN too,
+        // so you choose between typing it and pressing the Touch ID button.
     }
 
     private var canTouch: Bool { store.touchIDAvailable && box.usesTouchID }

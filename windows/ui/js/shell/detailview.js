@@ -443,15 +443,8 @@ export function LockedView({ box }) {
       setAttempts(count => count + 1);
     }
   };
-  // Offer the fingerprint straight away, once, when you land on a locked box.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const now = store.box(box.id);
-      if (!now || !(store.state.touchIDAvailable && now.usesTouchID) || !document.hasFocus() || store.showUnlock) return;
-      store.do("unlockWithTouchID", { id: box.id });
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [box.id]);
+  // The fingerprint prompt never starts by itself: a box with it always has a PIN too, so you choose
+  // between typing the PIN and pressing the button.
   const hex = box.colorHex;
   return html`<div class="locked" style=${{ background: `radial-gradient(circle 420px at 50% 36%, ${rgba(hex, 0.13)}, ${rgba(hex, 0)})` }}>
     <div class="grow" />
