@@ -1,0 +1,304 @@
+/* The frame of the Chat and Code tabs, ported from EngineView.swift: EnginePane, EngineHeader, Card,
+   EngineSidebar, Composer, SuggestionMenu, AttachmentChip, Chip, UsagePanel, MCPPanel, and the Mac's pop-up
+   menu and popover, which this app draws itself. Every class here starts with "ef-".
+
+   Numbers are the Swift ones. Two things are translated rather than copied:
+   - A SwiftUI shadow's radius is the blur's spread itself; CSS wants twice that. (Measured on the Mac
+     app's own pictures: the message box's glow, radius 24, fades like a CSS blur of 48px.)
+   - A line of SwiftUI text is as tall as its font says (13 pt is 16, 12 pt is 15, 14.5 pt is 18);
+     line-height is set to those wherever a height depends on it.
+   --tint and --tint-rgb are the colour of the box a piece belongs to (set by tintStyle in frame-parts.js). */
+
+/* MARK: Pieces */
+
+.ef-sym { flex: none; display: inline-grid; place-items: center; overflow: visible; }
+.ef-sym .icon { display: block; vertical-align: 0; }
+
+/* Spacer(minLength:) between things in a row. */
+.ef-grow { flex: 1 0 0; min-width: 0; align-self: stretch; }
+.ef-grow.four { flex-basis: 4px; }
+.ef-grow.eight { flex-basis: 8px; }
+
+/* Text cut in the middle or at the head (Clip in frame-parts.js). */
+.ef-clip { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ef-clip-size { display: block; height: 0; visibility: hidden; overflow: hidden; }
+.ef-clip-text { display: block; }
+
+@keyframes ef-fade { from { opacity: 0; } }
+
+/* MARK: EngineBody */
+
+.ef-pane {
+  --tint: var(--box); --tint-rgb: var(--box-rgb);
+  position: relative; display: flex; flex: 1 1 0; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden;
+}
+.ef-divider { flex: none; width: 1px; background: var(--line); }
+
+/* The sidebar comes in from the leading edge: its slot opens and the sidebar, pinned to the slot's far side, follows. */
+.ef-side-slot { flex: none; display: flex; justify-content: flex-end; width: 0; opacity: 0; overflow: hidden; transition: width var(--snap), opacity var(--snap); }
+.ef-side-slot.shown { width: 237px; opacity: 1; }
+
+.ef-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ef-content { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.ef-center { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+
+/* The preview comes in from the trailing edge. */
+.ef-preview-slot { flex: none; display: flex; width: 0; opacity: 0; overflow: hidden; transition: width var(--snap), opacity var(--snap); }
+.ef-preview-slot.shown { width: calc(var(--panel) + 1px); opacity: 1; }
+.ef-preview { flex: none; width: var(--panel); min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
+/* MARK: Card */
+
+.ef-card { display: flex; flex-direction: column; align-items: center; max-width: 100%; padding: 40px; }
+.ef-card-tile {
+  position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center;
+  border-radius: 18px; color: var(--tint);
+  background: linear-gradient(to bottom, rgba(var(--tint-rgb), 0.22), rgba(var(--tint-rgb), 0.08));
+  /* Like SwiftUI's, this shadow is as strong as what casts it is solid, and shows through the tile. */
+  filter: drop-shadow(0 8px 24px rgba(var(--tint-rgb), 0.28));
+}
+.ef-card-tile::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--tint-rgb), 0.5), rgba(var(--tint-rgb), 0.08));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* The Mac draws these symbols at medium weight: a hair is added to the regular outline. */
+.ef-card-tile .icon { stroke: currentColor; stroke-width: 3.5px; stroke-linejoin: round; }
+.ef-card-title { margin-top: 22px; font-size: 24px; line-height: 29px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); text-align: center; }
+/* lineSpacing(3): 16 for the line and 3 between lines, none above the first or below the last. */
+.ef-card-detail { max-width: 420px; margin: 6.5px 0 -1.5px; font-size: 13.5px; line-height: 19px; color: var(--dim); text-align: center; }
+.ef-card-actions { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+.ef-card-actions > * { margin-top: 22px; }
+.ef-card-problem { max-width: 380px; padding-bottom: 4px; font-size: 12px; line-height: 15px; color: var(--warn); text-align: center; }
+.ef-card-waiting { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 16px; color: var(--dim); }
+.ef-card-folders { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; }
+.ef-card-recent { display: flex; align-items: center; gap: 7px; max-width: 100%; color: var(--dim); font-size: 12.5px; line-height: 15px; }
+.ef-card-recent:active { opacity: 0.75; }
+
+/* MARK: EngineHeader */
+
+.ef-header { flex: none; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; }
+.ef-header-title { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; line-height: 15px; font-weight: 500; color: var(--dim); }
+.ef-header-title.none { color: var(--faint); }
+
+/* IconButtonStyle(ink: .onDark): the fill hugs the symbol. */
+.ef-icon-button { flex: none; display: grid; place-items: center; border-radius: var(--r-s); color: var(--dim); }
+.ef-icon-button:hover { background: rgba(255, 255, 255, 0.07); }
+.ef-icon-button:active { background: rgba(255, 255, 255, 0.14); }
+.ef-icon-button:disabled { color: rgba(110, 110, 115, 0.45); background: none; }
+
+.ef-folder-button { flex: none; border-radius: 13px; }
+.ef-folder-chip {
+  display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; white-space: nowrap;
+  color: var(--dim); background: rgba(255, 255, 255, 0.065); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.ef-folder-name { font-size: 12px; font-weight: 500; }
+.ef-folder-branch { color: var(--faint); font-size: 12px; }
+
+/* MARK: EngineSidebar */
+
+.ef-sidebar { flex: none; width: 236px; display: flex; flex-direction: column; padding-top: 10px; background: rgba(255, 255, 255, 0.022); }
+
+.ef-sidebar-button { flex: none; display: block; width: 100%; padding: 0 8px; text-align: left; }
+.ef-sidebar-button-row { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border-radius: var(--r-row); transition: background var(--quick); }
+.ef-sidebar-button:hover .ef-sidebar-button-row { background: rgba(255, 255, 255, 0.07); }
+.ef-sidebar-button:active .ef-sidebar-button-row { opacity: 0.75; }
+.ef-sidebar-symbol { color: var(--dim); }
+.ef-sidebar-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 500; color: var(--text); }
+.ef-sidebar-trailing { flex: none; font-size: 11.5px; color: var(--faint); }
+
+.ef-recents-label { flex: none; padding: 18px 18px 6px; line-height: 13px; }
+.ef-recents { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.ef-recents-list { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.ef-recents-none { padding: 2px 18px 0; font-size: 12px; line-height: 15px; color: var(--faint); }
+
+.ef-recent { position: relative; flex: none; display: block; width: 100%; padding: 0 8px; text-align: left; animation: ef-fade 250ms ease-out; }
+.ef-recent-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 30px; padding: 0 10px; border-radius: var(--r-row); transition: background var(--quick); }
+.ef-recent.tall .ef-recent-row { height: 42px; }
+.ef-recent:hover:not(.selected) .ef-recent-row { background: rgba(255, 255, 255, 0.05); }
+.ef-recent:active .ef-recent-row { opacity: 0.75; }
+.ef-recent-title { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; line-height: 15px; color: var(--dim); }
+.ef-recent.selected .ef-recent-title { color: var(--text); }
+.ef-recent-place { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 10.5px; line-height: 13px; color: var(--faint); }
+/* One highlight, which slides to the session you open. */
+.ef-recent-pill.edge { --edge: 0.7; position: absolute; left: 8px; right: 8px; top: 0; border-radius: var(--r-row); background: rgba(255, 255, 255, 0.09); pointer-events: none; animation: ef-fade 200ms ease-out; }
+.ef-recent-pill.slides { transition: transform var(--snap), height var(--snap); }
+
+.ef-account { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 16px; text-align: left; }
+.ef-account-symbol { color: var(--dim); }
+.ef-account-name { font-size: 12.5px; line-height: 15px; color: var(--dim); }
+.ef-account-more { color: var(--faint); }
+
+/* MARK: Composer */
+
+.ef-composer.edge {
+  --edge: 1.1;
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 11px;
+  border-radius: var(--r-xl); background: #202023;
+  box-shadow: 0 0 48px rgba(var(--tint-rgb), 0), 0 10px 44px rgba(0, 0, 0, 0.42);
+  transition: box-shadow 200ms ease-out;
+}
+.ef-composer.focused { box-shadow: 0 0 48px rgba(var(--tint-rgb), 0.10), 0 10px 44px rgba(0, 0, 0, 0.42); }
+/* Focus is a soft ring of the box's colour, not a hard outline. Files held over the box make it solid. */
+.ef-composer::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(var(--tint-rgb), 0); transition: box-shadow 200ms ease-out;
+}
+.ef-composer.focused::before { box-shadow: inset 0 0 0 1px rgba(var(--tint-rgb), 0.36); }
+.ef-composer.dropping::before { box-shadow: inset 0 0 0 1.5px var(--tint); transition: none; }
+
+.ef-composer-field {
+  display: block; width: 100%; height: 18px; max-height: 180px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow-y: auto;
+  background: transparent; color: var(--text); font-size: 14.5px; line-height: 18px;
+}
+.ef-composer-field::placeholder { color: #9A9B9C; opacity: 1; }
+.ef-composer-tools { display: flex; align-items: center; gap: 6px; height: 28px; }
+
+.ef-attach { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: var(--dim); }
+.ef-attach:active, .ef-stop:active, .ef-ring:active, .ef-send:active:not(:disabled) { opacity: 0.75; }
+
+.ef-chip-button { flex: none; min-width: 0; border-radius: 13px; }
+.ef-chip-button[data-menu="mcp"] { flex: 0 1 auto; }
+.ef-chip {
+  display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px; white-space: nowrap;
+  font-size: 12px; color: var(--dim); background: rgba(255, 255, 255, 0.065);
+  transition: color var(--quick), background var(--quick);
+}
+.ef-chip-button:hover .ef-chip, .ef-chip-button.open .ef-chip { color: var(--text); background: rgba(255, 255, 255, 0.11); }
+.ef-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ef-chip-note { color: var(--faint); }
+.ef-chip-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; }
+
+.ef-ring { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
+.ef-ring svg { display: block; overflow: visible; }
+.ef-stop { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: var(--text); }
+
+.ef-send {
+  position: relative; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); color: var(--faint); transition: color var(--snap), background var(--snap), opacity var(--snap);
+}
+.ef-send:disabled { opacity: 0.5; }   /* a plain button that can't be pressed, as the Mac draws it */
+.ef-send.on { background: rgba(255, 255, 255, 0); color: var(--send-ink); }
+.ef-send .icon { position: relative; }
+.ef-send-fill {
+  position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity var(--snap);
+  background: linear-gradient(to bottom, var(--send-top), var(--send-mid) 50%, var(--send-foot));
+  box-shadow: 0 2px 14px rgba(var(--tint-rgb), 0.45);
+}
+.ef-send-fill::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.04));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.ef-send.on .ef-send-fill { opacity: 1; }
+
+/* MARK: AttachmentChip */
+
+.ef-attachments { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 4px 0 0; overflow-x: auto; overflow-y: hidden; }
+.ef-attachment.edge { --edge: 0.8; position: relative; flex: none; border-radius: var(--r-m); }
+.ef-attachment img { display: block; width: 58px; height: 58px; object-fit: cover; border-radius: var(--r-m); }
+.ef-attachment-file { display: flex; align-items: center; gap: 7px; height: 34px; max-width: 220px; padding: 0 11px; border-radius: var(--r-m); background: rgba(255, 255, 255, 0.07); }
+.ef-attachment-symbol { color: var(--tint); }
+.ef-attachment-name { font-size: 12.5px; line-height: 15px; color: var(--text); }
+.ef-attachment-remove {
+  position: absolute; top: -5px; right: -5px; z-index: 1; width: 16px; height: 16px; display: grid; place-items: center;
+  border-radius: 50%; background: #3A3A3E; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); color: var(--text);
+}
+.ef-attachment-remove:active { opacity: 0.75; }
+
+/* MARK: SuggestionMenu */
+
+.ef-suggest.edge {
+  --edge: 1.1;
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20;
+  display: flex; flex-direction: column; gap: 1px; padding: 6px;
+  border-radius: var(--r-l); background: var(--raised); box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+.ef-suggest-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 30px; padding: 0 10px; border-radius: var(--r-row); text-align: left; }
+.ef-suggest-row.selected { background: rgba(var(--tint-rgb), 0.24); }
+.ef-suggest-symbol { color: var(--dim); }
+/* When there isn't room for everything the hint gives way first, then the description, then the name. */
+.ef-suggest-title { flex: 0 1 auto; font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--text); }
+.ef-suggest-hint { flex: 0 1000000 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+.ef-suggest-detail { flex: 0 1000 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--dim); }
+.ef-suggest-foot { padding: 5px 10px 2px; font-size: 10.5px; line-height: 13px; color: var(--faint); white-space: pre; }
+
+/* MARK: UsagePanel */
+
+.ef-usage { width: 340px; padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+.ef-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ef-usage-title { font-size: 12.5px; line-height: 15px; color: var(--dim); }
+.ef-usage-box { font-size: 11.5px; line-height: 14px; color: var(--faint); white-space: nowrap; }
+.ef-usage-none { font-size: 12.5px; line-height: 15px; color: var(--faint); }
+.ef-usage-bar { display: flex; flex-direction: column; gap: 7px; }
+.ef-usage-row { display: flex; align-items: center; gap: 8px; }
+.ef-usage-label { flex: 1 1 auto; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text); }
+.ef-usage-note { flex: none; font-size: 12px; line-height: 15px; color: var(--dim); white-space: nowrap; }
+.ef-usage-percent { font-variant-numeric: tabular-nums; }
+.ef-usage-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); }
+.ef-usage-fill { height: 100%; border-radius: 2px; background: var(--tint); }
+.ef-usage-fill.warn { background: var(--warn); }
+
+/* MARK: MCPPanel */
+
+.ef-mcp { width: 360px; padding: 16px; display: flex; flex-direction: column; }
+.ef-mcp-title { font-size: 14px; line-height: 17px; font-weight: 600; color: var(--text); }
+.ef-mcp-note { margin: 3px 0 12px; font-size: 12px; line-height: 15px; color: var(--dim); }
+.ef-mcp-none { padding-bottom: 4px; font-size: 12.5px; line-height: 15px; color: var(--faint); }
+.ef-mcp-row { display: flex; align-items: center; gap: 8px; height: 28px; }
+.ef-mcp-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.ef-mcp-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text); }
+.ef-mcp-status { flex: none; font-size: 12px; line-height: 15px; color: var(--dim); white-space: nowrap; }
+.ef-mcp-line.ten { padding: 10px 0; }
+.ef-mcp-line.twelve { padding: 12px 0; }
+.ef-mcp-eyebrow { font-size: 10.5px; line-height: 13px; font-weight: 600; letter-spacing: 0.6px; color: var(--faint); }
+.ef-mcp-found { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+.ef-mcp-found-icon { color: var(--tint); }
+.ef-mcp-field.edge { position: relative; display: block; height: 30px; margin-top: 6px; border-radius: var(--r-row); background: rgba(255, 255, 255, 0.05); }
+.ef-mcp-field.first { margin-top: 8px; }
+.ef-mcp-field input { display: block; width: 100%; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; font-size: 12.5px; color: var(--text); user-select: text; -webkit-user-select: text; cursor: text; }
+.ef-mcp-field input::placeholder { color: rgba(245, 245, 247, 0.3); opacity: 1; }
+.ef-mcp-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; }
+.ef-mcp-problem { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11.5px; line-height: 14px; color: var(--danger); }
+
+/* MARK: Menu (the Mac's dark pop-up menu) */
+
+.ef-layer { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 900; }
+.ef-menu-button { text-align: left; }
+.ef-menu {
+  /* What a Mac with its standard accent lights a menu row with. */
+  --ef-menu-accent: #1262DB;
+  position: fixed; z-index: 1; min-width: 132px; max-width: 380px; max-height: calc(100vh - 12px); overflow-y: auto; padding: 5px;
+  border-radius: 9px; color: rgba(255, 255, 255, 0.88); font-size: 13px; line-height: 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 10px 32px rgba(0, 0, 0, 0.48);
+  scrollbar-width: none;
+}
+.ef-menu::-webkit-scrollbar { display: none; }
+.ef-menu.closing { opacity: 0; transition: opacity 110ms ease-out; pointer-events: none; }
+.ef-menu-row { display: flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 5px; white-space: nowrap; }
+.ef-menu.marks .ef-menu-row { padding-left: 5px; }
+.ef-menu-row.lit { background: var(--ef-menu-accent); color: #fff; }
+.ef-menu-row.off { color: rgba(255, 255, 255, 0.28); }
+.ef-menu-mark { flex: none; width: 15px; margin-right: 4px; display: grid; place-items: center; }
+.ef-menu-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ef-menu-more { flex: none; display: grid; place-items: center; margin-left: 22px; margin-right: -3px; color: rgba(255, 255, 255, 0.5); }
+.ef-menu-row.lit .ef-menu-more { color: #fff; }
+.ef-menu-line { height: 1px; margin: 5px 9px; background: rgba(255, 255, 255, 0.1); }
+.ef-menu-section { display: flex; align-items: center; height: 22px; padding: 0 9px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.4); white-space: nowrap; }
+
+/* MARK: Popover */
+
+.ef-popover {
+  --ef-popover: #29292C;
+  position: fixed; z-index: 1; border-radius: 12px; opacity: 0; transform: scale(0.96); transform-origin: var(--point) calc(100% + 9px);
+  filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.8)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.42));
+  transition: opacity 120ms ease-out, transform 140ms ease-out;
+}
+.ef-popover.below { transform-origin: var(--point) -9px; }
+.ef-popover.shown { opacity: 1; transform: none; }
+.ef-popover-body { position: relative; border-radius: inherit; overflow: hidden; background: var(--ef-popover); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.ef-popover-arrow { position: absolute; left: calc(var(--point) - 12px); top: calc(100% - 1px); width: 24px; height: 10px; z-index: 1; pointer-events: none; }
+.ef-popover.below .ef-popover-arrow { top: auto; bottom: calc(100% - 1px); transform: scaleY(-1); }
+.ef-popover-arrow svg { display: block; }

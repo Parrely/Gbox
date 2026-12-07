@@ -1,0 +1,64 @@
+[package]
+name = "gbox"
+version = "1.0.0"
+description = "Every AI account in its own box."
+edition = "2021"
+
+[lib]
+name = "gbox"
+path = "src/lib.rs"
+
+[[bin]]
+name = "GBox"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable", "tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4", "serde"] }
+getrandom = "0.2"
+dirs = "6"
+trash = "5"
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+# rows.rs: pictures for the conversation's rows, and pictures a reply links to on the web.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+url = "2"
+resvg = { version = "0.45", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+winreg = "0.55"
+windows-future = "0.3"
+# Named by the `implement` macro (rows.rs: the source of a drag). Already part of `windows`.
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Threading",
+    "Win32_System_RemoteDesktop", "Win32_System_WinRT", "Win32_UI_WindowsAndMessaging",
+    "Win32_System_DataExchange", "Win32_UI_Shell",
+    "Win32_System_Com", "Win32_System_Ole", "Win32_System_Memory", "Win32_System_SystemServices", "Win32_Graphics_Gdi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Security_Credentials_UI", "Foundation",
+] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# The PIN hash is 150,000 rounds of SHA-256: keep it quick in checks too.
+[profile.dev.package.sha2]
+opt-level = 3

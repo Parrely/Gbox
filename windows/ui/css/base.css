@@ -1,0 +1,177 @@
+/* Shared pieces every screen uses. Ported from Theme.swift: surfaces, edge light, buttons, the logo, box tiles. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--rail); }
+body {
+  color: var(--text);
+  font: 13px/1.35 var(--font);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+#app { height: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+input, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+::selection { background: rgba(var(--box-rgb), 0.38); }
+.selectable, .selectable * { user-select: text; -webkit-user-select: text; cursor: auto; }
+.mono { font-family: var(--mono); }
+
+/* Thin overlay scrollbars, like the Mac app's. */
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.16) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* EdgeLight: a one-pixel edge lit from above, brighter along the top, fading down the sides.
+   Put .edge on a positioned element with a border-radius; --edge scales the strength (default 1). */
+.edge { position: relative; }
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, calc(0.17 * var(--edge, 1))), rgba(255, 255, 255, calc(0.045 * var(--edge, 1))));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* surface(): a raised surface. A faint fill, an edge lit from above, and optionally a shadow that lifts it. */
+.surface { background: rgba(255, 255, 255, 0.04); border-radius: var(--r-l); }
+.surface.lift { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32); }
+
+/* frosted(): the back of a sheet or menu. */
+.frosted { background: rgba(23, 23, 26, 0.9); backdrop-filter: blur(30px) saturate(1.4); -webkit-backdrop-filter: blur(30px) saturate(1.4); }
+
+/* eyebrow(): small capitals for a label that names a group. */
+.eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase; color: var(--faint); }
+
+.hairline { background: var(--line); height: 1px; flex: none; }
+.hairline.vertical { width: 1px; height: auto; align-self: stretch; }
+
+/* Icons: Phosphor glyphs standing in for SF Symbols. Sized by font-size, coloured by color. */
+.icon { width: 1em; height: 1em; flex: none; display: inline-block; vertical-align: -0.125em; fill: currentColor; }
+
+/* PrimaryButtonStyle. --hex is the fill; set --ink to #101012 on light fills (components.js does both). */
+.btn-primary {
+  --hex: var(--box);
+  --ink: #fff;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 18px;
+  font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
+  border-radius: var(--r-m);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hex) 88%, #fff), var(--hex) 50%, color-mix(in srgb, var(--hex) 86%, #000));
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--hex) 32%, transparent);
+  transition: transform var(--quick), filter var(--quick), opacity var(--quick);
+}
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.04));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.btn-primary.compact { height: 28px; padding: 0 12px; font-size: 12.5px; border-radius: var(--r-row); box-shadow: 0 2px 6px color-mix(in srgb, var(--hex) 32%, transparent); }
+.btn-primary:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.94); }
+.btn-primary:disabled { opacity: 0.38; box-shadow: none; }
+
+/* OutlineButtonStyle: the quiet button, a pane of glass rather than an outline. */
+.btn-outline {
+  --edge: 1.1;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 16px;
+  font-size: 13.5px; font-weight: 500; color: var(--text); white-space: nowrap;
+  border-radius: var(--r-m);
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform var(--quick), background var(--quick), opacity var(--quick);
+}
+.btn-outline::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.187), rgba(255, 255, 255, 0.0495));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.btn-outline.compact { height: 28px; padding: 0 11px; font-size: 12.5px; border-radius: var(--r-row); }
+.btn-outline:active:not(:disabled) { transform: scale(0.97); background: rgba(255, 255, 255, 0.13); }
+.btn-outline:disabled { opacity: 0.38; }
+
+/* TextLinkStyle */
+.btn-link { font-size: 12.5px; font-weight: 500; color: var(--dim); white-space: nowrap; }
+.btn-link:active:not(:disabled) { opacity: 0.6; }
+.btn-link:disabled { opacity: 0.4; }
+
+/* KeyHint */
+.key-hint { font-size: 11px; font-weight: 500; color: var(--faint); }
+
+/* LogoTile: --size sets the side. */
+.logo-tile {
+  --size: 28px;
+  position: relative; flex: none;
+  width: var(--size); height: var(--size);
+  border-radius: calc(var(--size) * 0.26);
+  background: linear-gradient(to bottom, #2C2C30, #131315);
+  --edge: 1.1;
+  display: grid; place-items: center;
+}
+.logo-tile svg { width: 46%; height: 46%; overflow: visible; }
+
+/* BoxAvatar: --size sets the side, --hex the box's colour. .quiet is how a box looks while you are in another one. */
+.avatar {
+  --size: 30px;
+  position: relative; flex: none;
+  width: var(--size); height: var(--size);
+  border-radius: calc(var(--size) * 0.29);
+  display: grid; place-items: center;
+  overflow: hidden;
+  color: var(--ink, #fff);
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--hex) 84%, #fff), var(--hex) 50%, color-mix(in srgb, var(--hex) 78%, #000));
+}
+.avatar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  padding: max(0.5px, calc(var(--size) * 0.016));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.06));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.avatar .face { font-weight: 600; font-size: calc(var(--size) * 0.48); line-height: 1; text-shadow: 0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgba(0, 0, 0, 0.18); }
+.avatar .face.two { font-size: calc(var(--size) * 0.48 * 0.78); }
+.avatar .face .icon { font-size: calc(var(--size) * 0.48 * 0.98); vertical-align: 0; display: block; }
+.avatar.quiet {
+  color: color-mix(in srgb, var(--hex) 70%, #fff);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--hex) 16%, transparent), color-mix(in srgb, var(--hex) 4%, transparent)),
+    linear-gradient(to bottom, #2C2C30, #19191C);
+}
+.avatar.quiet::after { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05)); }
+.avatar.quiet .face { font-size: calc(var(--size) * 0.46); text-shadow: none; }
+.avatar.quiet .face.two { font-size: calc(var(--size) * 0.46 * 0.78); }
+.avatar.quiet .face .icon { font-size: calc(var(--size) * 0.46 * 0.98); }
+
+/* SuiteMark: the suite's mark in one tone, on a dark disc when .plate. */
+.suite-mark { --size: 16px; width: var(--size); height: var(--size); flex: none; display: grid; place-items: center; border-radius: 50%; color: rgba(255, 255, 255, 0.94); position: relative; }
+.suite-mark .icon { font-size: calc(var(--size) * 0.82); }
+.suite-mark.plate { background: linear-gradient(to bottom, #2A2A2E, #121214); box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.19); }
+.suite-mark.plate .icon { font-size: calc(var(--size) * 0.58); }
+.suite-mark.dimmed { color: rgba(255, 255, 255, 0.45); }
+
+/* A small spinner (ProgressView). */
+.spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.18); border-top-color: var(--spin, var(--dim)); animation: spin 0.8s linear infinite; flex: none; }
+.spinner.mini { width: 10px; height: 10px; border-width: 1.5px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Window dragging. Anything with this attribute moves the window; buttons inside stay clickable. */
+[data-tauri-drag-region] { -webkit-app-region: drag; app-region: drag; }
+[data-tauri-drag-region] button, [data-tauri-drag-region] input, [data-tauri-drag-region] a, .no-drag { -webkit-app-region: no-drag; app-region: no-drag; }

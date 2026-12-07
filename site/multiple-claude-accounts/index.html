@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use multiple Claude accounts on one Mac (work and personal)</title>
+<meta name="description" content="Five ways to run a work and a personal Claude account on the same Mac, compared: signing in and out, browser profiles, Mac users, config folders, and a multibox.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#08080a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="GBox">
+<meta property="og:title" content="How to use multiple Claude accounts on one Mac">
+<meta property="og:description" content="Five ways to run a work and a personal Claude account on the same Mac, compared: signing in and out, browser profiles, Mac users, config folders, and a multibox.">
+<meta name="twitter:card" content="summary_large_image">
+<!--seo-->
+<meta property="og:image" content="../assets/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="../assets/social-card.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to use multiple Claude accounts on one Mac", "description": "Five ways to run a work and a personal Claude account on the same Mac, compared: signing in and out, browser profiles, Mac users, config folders, and a multibox.", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "GBox"}, "publisher": {"@type": "Organization", "name": "GBox"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use two Claude accounts at the same time?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with a way that keeps both signed in: browser profiles for claude.ai, a config folder per account for Claude Code, or a multibox like GBox for all of it in one window."}}, {"@type": "Question", "name": "Will my work account see my personal chats?", "acceptedAnswer": {"@type": "Answer", "text": "Not in GBox. Each box has its own sign-in and history, and nothing in one box points at another."}}, {"@type": "Question", "name": "Does this cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "GBox is free. Your Claude accounts are whatever plans they are on already."}}, {"@type": "Question", "name": "Is having two accounts allowed?", "acceptedAnswer": {"@type": "Answer", "text": "That is set by Anthropic's terms, so check them for your case. GBox is meant for accounts that are separately yours to use, such as one from your employer and one of your own."}}]}</script>
+<!--/seo-->
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/guide.css">
+<style>:root { --accent: #4c8dff; --rgb: 76,141,255; }</style>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="../" aria-label="GBox home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#1b1b1f"/><rect x=".5" y=".5" width="99" height="99" rx="25.5" fill="none" stroke="rgba(255,255,255,.18)"/><path d="M60 27H42a15 15 0 0 0-15 15v16a15 15 0 0 0 15 15h16a15 15 0 0 0 15-15v-8H52" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg> GBox</a>
+  <div class="links"><a href="../#walls">Isolation</a><a href="../#tour">Tour</a><a href="../#faq">Questions</a></div>
+  <a class="btn small" href="../#download">Download</a>
+</div></header>
+<main><article>
+<div class="crumbs"><a href="../">GBox</a> › <a href="../#guides">Guides</a></div>
+<h1>How to use multiple Claude accounts on one Mac</h1>
+<p class="lede">You have a Claude account from work and one of your own, or one per client. Here is every way to use them on the same Mac, what each one covers, and the one that keeps them all open at once.</p>
+<p class="stamp">Updated December 2026 · GBox 1.0</p>
+
+<h2>The short answer</h2>
+<p>Put each account in its own box with a multibox app. <a href="../">GBox</a> is a free one for Mac: each Claude account gets its own sign-in, chat history, projects and tools, and they all stay signed in side by side in one window. You switch with a click or a keyboard shortcut and never sign out.</p>
+<img class="shot" src="../assets/shot-preview.jpg" width="2000" height="1344" alt="GBox on a Mac with several boxes in the left rail and a Claude conversation open in the Work box.">
+
+<h2>Why signing in and out is not enough</h2>
+<ul>
+  <li><strong>It is slow.</strong> Every switch is a sign-out, a sign-in and usually a code from your email.</li>
+  <li><strong>You can only see one account at a time.</strong> You cannot keep a work task running while you ask something personal.</li>
+  <li><strong>Things get mixed up.</strong> It is easy to paste company material into the wrong account, or find personal chats in a history your employer can see.</li>
+</ul>
+
+<h2>Five ways, compared</h2>
+<div class="table"><table>
+<tr><th>Way</th><th>Both open at once</th><th>What it covers</th><th>Effort</th></tr>
+<tr><td>Sign out, sign in</td><td class="no">No</td><td>Everything, one at a time</td><td>Every single switch</td></tr>
+<tr><td>Browser profiles</td><td class="yes">Yes</td><td>claude.ai in the browser only</td><td>Low</td></tr>
+<tr><td>Separate Mac users</td><td class="no">Not side by side</td><td>Everything</td><td>High: a whole second desktop</td></tr>
+<tr><td>A config folder per account</td><td class="yes">Yes</td><td>Claude Code in the terminal only</td><td>Medium, and easy to get wrong</td></tr>
+<tr class="us"><td>A multibox (GBox)</td><td class="yes">Yes</td><td>Chat, Claude Code, claude.ai and tools</td><td>Make a box, sign in once</td></tr>
+</table></div>
+
+<h3>Browser profiles</h3>
+<p>Make one browser profile per account and sign in to claude.ai in each. This works well for the web app and nothing else: it does nothing for Claude Code in the terminal, and your files and tools are still shared.</p>
+<h3>Separate Mac users</h3>
+<p>A second macOS user account is fully separate, but you have to switch the whole desktop to change account, so you never see both at once. It is the right choice if the two must never share a Mac login at all.</p>
+<h3>A config folder per account</h3>
+<p>Claude Code can be pointed at a different settings folder with <code>CLAUDE_CONFIG_DIR</code>, which gives each folder its own sign-in. It covers the terminal only. The details are in <a href="../multiple-claude-code-accounts/">the Claude Code guide</a>.</p>
+
+<h2>Setting it up in GBox</h2>
+<ol>
+  <li><strong>Install it.</strong> <a href="../#download">Download GBox</a>, open the download and drag GBox into Applications.</li>
+  <li><strong>Make your boxes.</strong> Choose “Create Work + Personal”, or make boxes one by one and give each a name, a colour and an icon.</li>
+  <li><strong>Sign in once per box.</strong> Each box asks for its own Claude account the first time you open it.</li>
+  <li><strong>Switch.</strong> Click a box in the rail, or press <code>⌃⌘1</code> to <code>⌃⌘9</code> to jump straight to a box from any app.</li>
+</ol>
+
+<h2>What stays separate</h2>
+<ul>
+  <li><strong>Sign-ins.</strong> Each box keeps its own, in a store no other box can open.</li>
+  <li><strong>History and projects.</strong> A box only ever shows its own conversations.</li>
+  <li><strong>Tools.</strong> Connectors and MCP servers belong to the box they were added to.</li>
+  <li><strong>The terminal.</strong> Each box has its own command that starts Claude Code as that box.</li>
+</ul>
+<p>GBox checks these continuously and warns you if two boxes ever end up signed in to the same account. It is not a virtual machine, though: a box runs as you, and it can read any folder you point it at. <a href="../#walls">The full list of what is separated</a> is on the home page.</p>
+
+<h2>Common questions</h2>
+<details><summary>Can I use two Claude accounts at the same time?</summary><p>Yes, with a way that keeps both signed in: browser profiles for claude.ai, a config folder per account for Claude Code, or a multibox like GBox for all of it in one window.</p></details>
+<details><summary>Will my work account see my personal chats?</summary><p>Not in GBox. Each box has its own sign-in and history, and nothing in one box points at another.</p></details>
+<details><summary>Does this cost anything?</summary><p>GBox is free. Your Claude accounts are whatever plans they are on already.</p></details>
+<details><summary>Is having two accounts allowed?</summary><p>That is set by Anthropic's terms, so check them for your case. GBox is meant for accounts that are separately yours to use, such as one from your employer and one of your own.</p></details>
+
+<div class="card">
+  <h2>GBox is free.</h2>
+  <p>No account with us, no trial, no paid tier. One download for Apple silicon and Intel Macs.</p>
+  <div class="row"><a class="btn" href="../downloads/GBox-1.0.0.dmg" download>Download for Mac</a><span>4.9 MB · macOS 14 or later · <a href="../#walls">How boxes are kept apart</a></span></div>
+</div>
+<div class="more"><a href="../multiple-claude-code-accounts/">Multiple Claude Code accounts at once<small>Two terminals, two accounts.</small></a><a href="../multiple-codex-accounts/">Multiple Codex and ChatGPT accounts<small>Separate Codex sign-ins per project.</small></a></div>
+</article></main>
+<footer><p>GBox is an independent app, not affiliated with Anthropic or OpenAI. Claude is a trademark of Anthropic. Codex and ChatGPT are trademarks of OpenAI. Having more than one account is subject to each service's own terms. GBox is for accounts that are separately yours to use, not a way round usage limits.</p><p><a href="../">GBox home</a></p></footer>
+</body>
+</html>

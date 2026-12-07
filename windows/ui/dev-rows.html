@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GBox · the conversation's rows</title>
+<!--
+  A page for looking at the conversation (js/engineview/conversation.js) and the preview panel
+  (js/engineview/previews.js) by themselves, at the size and place they have in the real window (1220 x 820).
+  Never part of the app. The conversations are js/dev/scenes.js; the core is its stand-ins.
+
+    dev-rows.html?scene=05-codex-chat-turn      06-codex-command-approval 07-codex-question 07a-codex-pictures
+                                                08-codex-code-file-approval 09-codex-code-done 11-claude-chat
+                                                12-claude-tool-screenshot 13-claude-built 14-claude-preview-panel
+                                                rows-everything (every kind of row, not one of the Mac's pictures)
+      &platform=macos        Mac wording and paths, for comparing with the Mac app's pictures
+      &composer=plain        a plain box where the message box goes (the real one is the frame's)
+      &open=activity,tools,thinking             opens those rows once the page is up
+      &still                 nothing moves (for pictures: a page that is not in front does not run its animations)
+      &follow=reader         leaves a reader who scrolled up where they are (the Mac always follows the end)
+-->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/engine-frame.css">
+<link rel="stylesheet" href="css/engine-rows.css">
+<style>
+  .rx-window { position: fixed; left: 0; top: 0; width: 1220px; height: 820px; overflow: hidden; background: var(--rail); }
+  .rx-stage { position: absolute; left: 76px; top: 8px; right: 8px; bottom: -8px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-l); background: var(--bg); }
+  .rx-light { position: absolute; left: 0; top: 0; right: 0; height: 260px; pointer-events: none;
+              background: linear-gradient(to bottom, rgba(var(--box-rgb), 0.085), rgba(var(--box-rgb), 0.02) 50%, rgba(var(--box-rgb), 0)); }
+  .rx-bar { position: relative; flex: none; height: 41px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 16px; font-size: 13px; font-weight: 600; }
+  .rx-pane { position: relative; flex: 1 1 0; min-height: 0; display: flex; --tint: var(--box); --tint-rgb: var(--box-rgb); }
+  .rx-side { flex: none; width: 237px; border-right: 1px solid var(--line); }
+  .rx-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .rx-head { flex: none; height: 40px; display: flex; align-items: center; padding: 0 38px; font-size: 13px; color: var(--dim); }
+  .rx-content { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .rx-preview { flex: none; border-left: 1px solid var(--line); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .rx-composer { height: 80px; border-radius: var(--r-xl); background: #202023; padding: 14px 16px; font-size: 14.5px; color: #9A9B9C; }
+</style>
+<script>
+  // ?composer=plain puts a plain box where the frame's message box goes, without touching conversation.js.
+  if (new URLSearchParams(location.search).get("composer") === "plain") {
+    const js = new URL("js/", location.href).href;
+    const map = document.createElement("script");
+    map.type = "importmap";
+    map.textContent = JSON.stringify({ imports: { [js + "engineview/composer.js"]: "data:text/javascript," + encodeURIComponent(
+      `import { html } from "${js}lib.js"; export function Composer({ mode }) { return html\`<div class="rx-composer">\${mode === "chat" ? "Message" : "Describe what to build or fix"}</div>\`; }`) } });
+    document.currentScript.after(map);
+  }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  import { html, render, rgb, hexCSS, useObservable } from "./js/lib.js";
+  import { store } from "./js/store.js";
+  import { mock } from "./js/bridge.js";
+  import { sceneSession, sceneNames, sceneHome, sceneRoot } from "./js/dev/scenes.js";
+  import { Conversation, followOnlyAtEnd } from "./js/engineview/conversation.js";
+  import { PreviewPanel, ShowPreview, PreviewTarget } from "./js/engineview/previews.js";
+
+  const query = new URLSearchParams(location.search);
+  const name = query.get("scene") || "05-codex-chat-turn";
+  const session = sceneSession(name);
+  if (!session) {
+    document.body.innerHTML = "<pre style='padding:24px;color:#aaa'>No such scene. Try:\n\n" + sceneNames.map(one => "?scene=" + one).join("\n") + "</pre>";
+    throw new Error("no such scene: " + name);
+  }
+  const box = session.box;
+  store.state = { ...store.state, boxes: [box], selection: box.id, home: sceneHome, root: sceneRoot };
+  mock("store.setWebPictures", ({ id, always }) => {
+    store.state = { ...store.state, boxes: store.state.boxes.map(one => one.id === id ? { ...one, webPictures: !!always } : one) };
+    store.emit();
+  });
+  document.documentElement.style.setProperty("--box", hexCSS(box.colorHex));
+  document.documentElement.style.setProperty("--box-rgb", rgb(box.colorHex).join(", "));
+  if (query.get("follow") === "reader") followOnlyAtEnd(true);
+  if (query.has("still")) document.head.insertAdjacentHTML("beforeend", "<style>*, *::before, *::after { transition: none !important; animation: none !important; }</style>");
+
+  function Page() {
+    useObservable(session);
+    const previewing = session.isEmpty ? null : session.preview;
+    // As EngineBody lays the pane out: the preview takes a share, and the sidebar steps aside when room is short.
+    const space = 1136;
+    const panel = previewing == null ? 0 : Math.min(620, Math.max(320, space * 0.45));
+    const sidebar = previewing == null || space - panel - 300 >= 480;
+    const showPreview = target => { session.preview = target; session.emit(); };
+    return html`<div class="rx-window">
+      <div class="rx-stage">
+        <div class="rx-light" />
+        <div class="rx-bar">${box.name}</div>
+        <div class="rx-pane">
+          ${sidebar ? html`<div class="rx-side" />` : null}
+          <div class="rx-main">
+            <div class="rx-head">${session.title ?? (session.mode === "chat" ? "New chat" : "New session")}</div>
+            <div class="rx-content">
+              <${ShowPreview.Provider} value=${showPreview}>
+                <${Conversation} box=${box} mode=${session.mode} session=${session} />
+              <//>
+            </div>
+          </div>
+          ${previewing ? html`<div class="rx-preview" style=${{ width: panel + 1 + "px" }}>
+            <${PreviewPanel} target=${previewing} tint=${hexCSS(box.colorHex)} version=${0} box=${box} session=${session}
+              close=${() => { session.preview = null; session.emit(); }} />
+          </div>` : null}
+        </div>
+      </div>
+    </div>`;
+  }
+  render(html`<${Page} />`, document.getElementById("app"));
+  window.session = session;
+
+  const open = (query.get("open") || "").split(",").filter(Boolean);
+  setTimeout(() => {
+    if (open.includes("activity")) document.querySelectorAll(".er-activity-line").forEach(line => line.click());
+    setTimeout(() => {
+      if (open.includes("tools")) document.querySelectorAll(".er-tool-head").forEach(line => line.click());
+      if (open.includes("thinking")) document.querySelectorAll(".er-thought-line").forEach(line => line.click());
+    }, 250);
+  }, 150);
+</script>
+</body>
+</html>

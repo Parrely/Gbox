@@ -1,0 +1,18 @@
+{
+  "exclamationmark.circle": "warning-circle/regular",
+  "checkmark.circle": "check-circle/regular",
+  "checklist": "list-checks/regular",
+  "circle.lefthalf.filled": "circle-half/fill",
+  "circle.dashed": "circle-dashed/regular",
+  "photo": "image/regular",
+  "photo.badge.exclamationmark": "image-broken/regular",
+  "doc.on.doc": "copy/regular",
+  "arrow.up.right": "arrow-up-right/bold",
+  "doc.text": "file-text/regular",
+  "pencil": "pencil-simple/regular",
+  "magnifyingglass": "magnifying-glass/regular",
+  "wrench.and.screwdriver.fill": "wrench/fill",
+  "xmark.circle.fill": "x-circle/fill",
+  "hand.raised.fill": "hand/fill",
+  "safari": "compass/regular"
+}

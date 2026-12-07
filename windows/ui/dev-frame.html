@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GBox · the frame of Chat and Code</title>
+<!--
+  A page for looking at the frame of the Chat and Code tabs (js/engineview/index.js and the files beside it)
+  by itself, in any state, at the size and place it has in the real window. Never part of the app.
+
+    dev-frame.html?state=empty              signedOut noEngine checking signingIn problem
+                                            empty codeNoFolder codeFolders codeEmpty busy done built attachments preview
+      &box=codex | claude                   which pretend box (default: the one the Mac picture of that state shows)
+      &open=model | effort | mode | folder | account | mcp | usage | slash | files     opens a menu or panel
+      &platform=macos                       Mac wording, for comparing with the Mac app's pictures
+      &still                                nothing moves (for pictures)
+      &ref=04-codex-chat-empty              lays that Mac picture over the page (copy it to ui/dev-frame-ref/ first; not kept
+                                            in the project): press 1 to flip, 2 for the difference; &show=difference starts with it
+      &h=win                                the pane at its real Windows height (default: where the Mac pictures have it)
+      &real=engine,signin,conversation,previews     use the real module instead of its stand-in
+-->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/engine-frame.css">
+<link rel="stylesheet" href="css/engine-rows.css">
+<style>
+  .fx-window { position: fixed; left: 0; top: 0; width: 1220px; height: 820px; overflow: hidden; background: var(--rail); }
+  .fx-stage { position: absolute; left: 76px; top: 8px; right: 8px; bottom: -8px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-l); background: var(--bg); }
+  .fx-window.win .fx-stage { bottom: 8px; }
+  .fx-light { position: absolute; left: 0; top: 0; right: 0; height: 260px; pointer-events: none;
+              background: linear-gradient(to bottom, rgba(var(--box-rgb), 0.085), rgba(var(--box-rgb), 0.02) 50%, rgba(var(--box-rgb), 0)); }
+  .fx-bar { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 16px; font-size: 13px; font-weight: 600; }
+  .fx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--box); box-shadow: 0 0 8px rgba(var(--box-rgb), 0.8); }
+  .fx-bar .fx-note { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--faint); }
+  .fx-pane { position: relative; flex: 1 1 0; min-height: 0; display: flex; }
+</style>
+<script>
+  // The others' modules are swapped for stand-ins with an import map, so the frame's own files keep their
+  // real imports. ?real=engine,signin,conversation,previews leaves the named ones alone.
+  (() => {
+    const real = new Set((new URLSearchParams(location.search).get("real") || "").split(",").filter(Boolean));
+    const js = new URL("js/", location.href).href, imports = {};
+    if (!real.has("engine")) imports[js + "engine/index.js"] = js + "dev/fake-frame-engine.js";
+    if (!real.has("signin")) imports[js + "shell/signin.js"] = js + "dev/fake-frame-signin.js";
+    if (!real.has("conversation")) imports[js + "engineview/conversation.js"] = js + "dev/fake-frame-views.js";
+    if (!real.has("previews")) imports[js + "engineview/previews.js"] = js + "dev/fake-frame-views.js";
+    const map = document.createElement("script");
+    map.type = "importmap";
+    map.textContent = JSON.stringify({ imports });
+    document.currentScript.after(map);
+  })();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="js/dev/fake-frame-page.js"></script>
+</body>
+</html>

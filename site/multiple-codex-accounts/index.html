@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use multiple Codex and ChatGPT accounts on one Mac</title>
+<meta name="description" content="How to keep separate Codex and ChatGPT accounts for work, personal and client projects on one Mac, all signed in at once: by hand with CODEX_HOME, or with GBox.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#08080a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="GBox">
+<meta property="og:title" content="Use multiple Codex and ChatGPT accounts on one Mac">
+<meta property="og:description" content="How to keep separate Codex and ChatGPT accounts for work, personal and client projects on one Mac, all signed in at once: by hand with CODEX_HOME, or with GBox.">
+<meta name="twitter:card" content="summary_large_image">
+<!--seo-->
+<meta property="og:image" content="../assets/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="../assets/social-card.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Use multiple Codex and ChatGPT accounts on one Mac", "description": "How to keep separate Codex and ChatGPT accounts for work, personal and client projects on one Mac, all signed in at once: by hand with CODEX_HOME, or with GBox.", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "GBox"}, "publisher": {"@type": "Organization", "name": "GBox"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I be signed in to two ChatGPT accounts at once?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, as long as each one has its own place to keep its sign-in: a browser profile each for chatgpt.com, a CODEX_HOME each for Codex, or a box each in GBox for both."}}, {"@type": "Question", "name": "Do I need a separate OpenAI plan for GBox?", "acceptedAnswer": {"@type": "Answer", "text": "No. GBox is free and does not include AI access. Each box uses the ChatGPT account you sign it in to."}}, {"@type": "Question", "name": "Is having two accounts allowed?", "acceptedAnswer": {"@type": "Answer", "text": "That is set by OpenAI's terms, so check them for your case. GBox is meant for accounts that are separately yours to use, such as one from your employer and one of your own."}}]}</script>
+<!--/seo-->
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/guide.css">
+<style>:root { --accent: #34d399; --rgb: 52,211,153; }</style>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="../" aria-label="GBox home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#1b1b1f"/><rect x=".5" y=".5" width="99" height="99" rx="25.5" fill="none" stroke="rgba(255,255,255,.18)"/><path d="M60 27H42a15 15 0 0 0-15 15v16a15 15 0 0 0 15 15h16a15 15 0 0 0 15-15v-8H52" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg> GBox</a>
+  <div class="links"><a href="../#walls">Isolation</a><a href="../#tour">Tour</a><a href="../#faq">Questions</a></div>
+  <a class="btn small" href="../#download">Download</a>
+</div></header>
+<main><article>
+<div class="crumbs"><a href="../">GBox</a> › <a href="../#guides">Guides</a></div>
+<h1>Use multiple Codex and ChatGPT accounts on one Mac</h1>
+<p class="lede">A work ChatGPT account and a personal one, or one per client, with Codex signed in to each and none of them sharing sessions. Here is how.</p>
+<p class="stamp">Updated December 2026 · GBox 1.0</p>
+
+<h2>The short answer</h2>
+<p>Codex keeps its sign-in, settings and sessions in one folder. One folder per account means every account can stay signed in. <a href="../">GBox</a> sets that up for you: a Codex box has its own Codex sign-in and sessions, and chatgpt.com signed in as that box only, next to your other boxes in one window.</p>
+<img class="shot" src="../assets/shot-codex.jpg" width="2000" height="1344" alt="A Codex box in GBox with a conversation and two generated pictures.">
+
+<h2>The manual way</h2>
+<p>Codex reads its folder from <code>CODEX_HOME</code>, which is <code>~/.codex</code> unless you set it. Use a different folder per account and sign in once in each:</p>
+<pre>CODEX_HOME=~/.codex-work codex
+CODEX_HOME=~/.codex-client codex</pre>
+<p>It works, with the usual catches: forget the variable and you are in your default account, an <code>OPENAI_API_KEY</code> exported in your shell applies to every copy, and it does nothing for chatgpt.com in the browser.</p>
+
+<h2>Setting it up in GBox</h2>
+<ol>
+  <li><a href="../#download">Download GBox</a>. Codex boxes use the ChatGPT desktop app you already have.</li>
+  <li>Make a new box and choose <strong>Codex</strong> as what it runs.</li>
+  <li>Sign in to that box with the ChatGPT account it is for.</li>
+  <li>Repeat for each account. Give each box its own colour and icon so you can tell them apart at a glance.</li>
+</ol>
+
+<h2>What a Codex box gives you</h2>
+<ul>
+  <li><strong>Chat and Code built in</strong>, working the same way as in a Claude box.</li>
+  <li><strong>Its own sessions.</strong> A box only lists the work done in that box.</li>
+  <li><strong>chatgpt.com</strong> in a tab, signed in as that box and no other.</li>
+  <li><strong>Its own terminal command</strong>, such as <code>gbox-client</code>, that starts Codex as that box.</li>
+  <li><strong>Pictures and pages shown inline</strong>, right beside the conversation.</li>
+</ul>
+
+<h2>Claude and Codex in the same window</h2>
+<p>Boxes do not all have to be the same kind. A Claude box for work can sit next to a Codex box for a client, one shortcut apart, and neither can see the other's sign-in, history or tools. <a href="../#walls">How the boxes are kept apart</a> is listed in full on the home page.</p>
+
+<h2>Common questions</h2>
+<details><summary>Can I be signed in to two ChatGPT accounts at once?</summary><p>Yes, as long as each one has its own place to keep its sign-in: a browser profile each for chatgpt.com, a <code>CODEX_HOME</code> each for Codex, or a box each in GBox for both.</p></details>
+<details><summary>Do I need a separate OpenAI plan for GBox?</summary><p>No. GBox is free and does not include AI access. Each box uses the ChatGPT account you sign it in to.</p></details>
+<details><summary>Is having two accounts allowed?</summary><p>That is set by OpenAI's terms, so check them for your case. GBox is meant for accounts that are separately yours to use, such as one from your employer and one of your own.</p></details>
+
+<div class="card">
+  <h2>GBox is free.</h2>
+  <p>No account with us, no trial, no paid tier. One download for Apple silicon and Intel Macs.</p>
+  <div class="row"><a class="btn" href="../downloads/GBox-1.0.0.dmg" download>Download for Mac</a><span>4.9 MB · macOS 14 or later · <a href="../#walls">How boxes are kept apart</a></span></div>
+</div>
+<div class="more"><a href="../multiple-claude-accounts/">Multiple Claude accounts on one Mac<small>Work and personal, both signed in.</small></a><a href="../multiple-claude-code-accounts/">Multiple Claude Code accounts at once<small>Two terminals, two accounts.</small></a></div>
+</article></main>
+<footer><p>GBox is an independent app, not affiliated with Anthropic or OpenAI. Claude is a trademark of Anthropic. Codex and ChatGPT are trademarks of OpenAI. Having more than one account is subject to each service's own terms. GBox is for accounts that are separately yours to use, not a way round usage limits.</p><p><a href="../">GBox home</a></p></footer>
+</body>
+</html>

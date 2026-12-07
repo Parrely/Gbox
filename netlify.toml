@@ -1,0 +1,4 @@
+# Only used if this project is connected to Netlify through Git or the Netlify CLI.
+# For drag and drop, run ./scripts/netlify.sh and upload the folder it makes.
+[build]
+  publish = "site"

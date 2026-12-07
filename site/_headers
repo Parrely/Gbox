@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/assets/*
+  Cache-Control: public, max-age=86400
+/downloads/GBox-1.0.0.dmg
+  Content-Type: application/x-apple-diskimage
+  Content-Disposition: attachment; filename="GBox-1.0.0.dmg"
+/downloads/GBox-1.0.0.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="GBox-1.0.0.zip"
+/downloads/GBox-1.0.0-windows-x64-preview.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="GBox-1.0.0-windows-x64-preview.zip"

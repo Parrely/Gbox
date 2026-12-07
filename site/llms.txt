@@ -1,0 +1,16 @@
+# GBox
+
+> GBox is a free multibox app for Mac. It runs multiple Claude, Claude Code, Codex and ChatGPT accounts side by side in one window, each in its own box with its own sign-in, history, tools and files, so work, personal and client accounts never mix.
+
+- Price: free. No account with GBox, no trial, no paid tier. It does not include AI access: you sign each box in to your own Claude or ChatGPT account.
+- Platform: macOS 14 or later, Apple silicon and Intel. A Windows preview (Windows 10 or 11, 64-bit) is available as an early build that has not yet been tested on Windows PCs.
+- Privacy: no servers, no analytics. Conversations go directly between the Mac and Anthropic or OpenAI.
+- Limits: not a virtual machine (boxes run as the Mac user); a PIN locks a box but does not encrypt files on disk.
+- GBox is independent and not affiliated with Anthropic or OpenAI.
+
+## Pages
+
+- [Home](index.html): what GBox is, how boxes are kept apart, download
+- [Multiple Claude accounts on one Mac](multiple-claude-accounts/): every way to run a work and a personal Claude account, compared
+- [Multiple Claude Code accounts at once](multiple-claude-code-accounts/): CLAUDE_CONFIG_DIR by hand, and one command per box
+- [Multiple Codex and ChatGPT accounts](multiple-codex-accounts/): CODEX_HOME by hand, and Codex boxes

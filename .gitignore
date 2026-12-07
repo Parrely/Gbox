@@ -1,0 +1,19 @@
+# Builds and packaged downloads
+.build/
+dist/
+release/
+netlify/
+backup/
+site/downloads/
+site/sitemap.xml
+windows/src-tauri/target/
+windows/src-tauri/gen/
+# The full Phosphor icon set; only the icons GBox uses are kept, in windows/ui
+windows/tools/phosphor/
+# Working notes and local settings
+.claude/
+shots/
+launch-kit.md
+windows/PORTING.md
+.DS_Store
+*.env

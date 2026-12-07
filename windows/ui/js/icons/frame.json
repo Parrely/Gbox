@@ -1,0 +1,21 @@
+{
+  "sidebar.left": "sidebar/regular",
+  "square.and.pencil@regular": "note-pencil/regular",
+  "plus@regular": "plus/regular",
+  "folder": "folder/regular",
+  "arrow.triangle.branch": "git-branch/regular",
+  "shippingbox": "package/regular",
+  "clock.arrow.circlepath": "clock-counter-clockwise/regular",
+  "person.crop.circle.fill": "user-circle/fill",
+  "ellipsis": "dots-three/bold",
+  "square.and.arrow.down": "download-simple/regular",
+  "paperclip": "paperclip/regular",
+  "bolt": "lightning/regular",
+  "eye": "eye/regular",
+  "hand.raised": "hand/regular",
+  "puzzlepiece.extension": "puzzle-piece/regular",
+  "puzzlepiece.extension.fill": "puzzle-piece/fill",
+  "stop.fill": "stop/fill",
+  "arrow.up": "arrow-up/bold",
+  "doc": "file/regular"
+}
